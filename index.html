@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonarchAI – AI-Driven Financial Platform</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       HEADER / NAV
+  ══════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-crown">♛</span>
+        <span class="logo-text">Monarch<span class="logo-accent">AI</span></span>
+        <span class="logo-tag">Financial Intelligence Platform</span>
+      </div>
+
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-btn active" data-tab="education">
+          <span class="nav-icon">📚</span>
+          <span>Financial Education</span>
+        </button>
+        <button class="nav-btn" data-tab="simulator">
+          <span class="nav-icon">📊</span>
+          <span>Portfolio Simulator</span>
+        </button>
+        <button class="nav-btn" data-tab="analysis">
+          <span class="nav-icon">🔬</span>
+          <span>AI Analysis</span>
+        </button>
+        <button class="nav-btn" data-tab="advisor">
+          <span class="nav-icon">🤖</span>
+          <span>AI Advisor</span>
+        </button>
+      </nav>
+
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">&#9776;</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       TAB 1 – FINANCIAL EDUCATION
+  ══════════════════════════════════════════ -->
+  <section class="tab-panel active" id="tab-education">
+    <div class="hero edu-hero">
+      <div class="hero-content">
+        <h1>Master the Language of <span class="accent">Money</span></h1>
+        <p>Explore every major financial instrument — from ETFs to REITs — with interactive breakdowns designed for all experience levels.</p>
+        <div class="hero-search">
+          <input type="text" id="eduSearch" placeholder="Search instruments, concepts…" />
+          <button onclick="filterEdu()">Search</button>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="floating-card fc1">ETF<br/><small>Exchange-Traded Fund</small></div>
+        <div class="floating-card fc2">MF<br/><small>Mutual Fund</small></div>
+        <div class="floating-card fc3">EQ<br/><small>Equity</small></div>
+        <div class="floating-card fc4">BD<br/><small>Bonds</small></div>
+      </div>
+    </div>
+
+    <!-- Instrument Filter Chips -->
+    <div class="section-wrap">
+      <div class="filter-chips" id="eduFilter">
+        <button class="chip active" data-cat="all">All</button>
+        <button class="chip" data-cat="funds">Funds</button>
+        <button class="chip" data-cat="equity">Equity</button>
+        <button class="chip" data-cat="fixed">Fixed Income</button>
+        <button class="chip" data-cat="alternative">Alternatives</button>
+        <button class="chip" data-cat="etf">ETFs</button>
+      </div>
+
+      <div class="instrument-grid" id="instrumentGrid">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+
+    <!-- Expanded Instrument Detail Modal -->
+    <div class="modal-overlay" id="instrModal">
+      <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">&#10005;</button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <!-- Glossary -->
+    <div class="section-wrap glossary-section">
+      <h2 class="section-title">Financial Literacy Glossary</h2>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       TAB 2 – PORTFOLIO SIMULATOR
+  ══════════════════════════════════════════ -->
+  <section class="tab-panel" id="tab-simulator">
+    <div class="hero sim-hero">
+      <div class="hero-content">
+        <h1>Build Your <span class="accent">Virtual Portfolio</span></h1>
+        <p>Assess your risk profile, allocate assets across real instrument categories, and simulate long-term growth — all risk-free.</p>
+      </div>
+    </div>
+
+    <div class="section-wrap sim-layout">
+
+      <!-- Step 1: Risk Tolerance Quiz -->
+      <div class="sim-card" id="riskQuizCard">
+        <h2>Step 1 — Risk Tolerance Assessment</h2>
+        <div class="quiz-progress"><div class="quiz-bar" id="quizBar"></div></div>
+        <div id="quizContent"></div>
+        <div class="quiz-actions">
+          <button class="btn-secondary" id="quizPrev" onclick="quizNav(-1)">← Back</button>
+          <button class="btn-primary" id="quizNext" onclick="quizNav(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Risk Result -->
+      <div class="sim-card hidden" id="riskResultCard">
+        <h2>Your Risk Profile</h2>
+        <div class="risk-meter" id="riskMeter"></div>
+        <div class="risk-label" id="riskLabel"></div>
+        <p id="riskDesc"></p>
+        <button class="btn-primary" onclick="proceedToAllocation()">Build My Portfolio →</button>
+      </div>
+
+      <!-- Step 3: Asset Allocation -->
+      <div class="sim-card hidden" id="allocationCard">
+        <h2>Step 2 — Asset Allocation</h2>
+        <p class="sub">Drag the sliders to adjust your portfolio. Total must equal 100%.</p>
+        <div class="allocation-layout">
+          <div class="sliders-col" id="slidersCol"></div>
+          <div class="chart-col">
+            <canvas id="allocChart" width="300" height="300"></canvas>
+            <div class="total-indicator" id="totalIndicator">Total: 0%</div>
+          </div>
+        </div>
+        <button class="btn-primary" id="simulateBtn" onclick="runSimulation()">Simulate Growth →</button>
+      </div>
+
+      <!-- Step 4: Simulation Results -->
+      <div class="sim-card hidden" id="simResultCard">
+        <h2>Step 3 — 10-Year Growth Simulation</h2>
+        <div class="sim-stats" id="simStats"></div>
+        <canvas id="growthChart" height="120"></canvas>
+        <div class="scenario-btns">
+          <button class="btn-chip active" onclick="setScenario('base',this)">Base Case</button>
+          <button class="btn-chip" onclick="setScenario('bull',this)">Bull Market</button>
+          <button class="btn-chip" onclick="setScenario('bear',this)">Bear Market</button>
+        </div>
+        <button class="btn-primary" style="margin-top:1.5rem" onclick="goToAIAnalysis()">Get AI Analysis →</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       TAB 3 – AI ANALYSIS
+  ══════════════════════════════════════════ -->
+  <section class="tab-panel" id="tab-analysis">
+    <div class="hero ana-hero">
+      <div class="hero-content">
+        <h1>AI-Powered Portfolio <span class="accent">Analysis</span></h1>
+        <p>Our AI engine evaluates your allocation against market conditions, volatility metrics, and your risk profile to surface actionable insights.</p>
+      </div>
+    </div>
+
+    <div class="section-wrap">
+      <!-- Portfolio Input Panel -->
+      <div class="analysis-grid">
+        <div class="analysis-input-panel">
+          <h3>Portfolio Configuration</h3>
+          <div class="config-form" id="analysisForm">
+            <label>Investment Amount ($)
+              <input type="number" id="investAmount" value="10000" min="100" />
+            </label>
+            <label>Investment Horizon
+              <select id="horizon">
+                <option value="3">3 Years</option>
+                <option value="5">5 Years</option>
+                <option value="10" selected>10 Years</option>
+                <option value="20">20 Years</option>
+                <option value="30">30 Years</option>
+              </select>
+            </label>
+            <label>Risk Tolerance
+              <select id="riskSelect">
+                <option value="conservative">Conservative</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="aggressive">Aggressive</option>
+                <option value="very-aggressive">Very Aggressive</option>
+              </select>
+            </label>
+            <label>Market Outlook
+              <select id="marketOutlook">
+                <option value="bullish">Bullish</option>
+                <option value="neutral" selected>Neutral</option>
+                <option value="bearish">Bearish</option>
+              </select>
+            </label>
+            <button class="btn-primary full-width" onclick="runAIAnalysis()">
+              <span class="btn-icon">⚡</span> Generate AI Analysis
+            </button>
+          </div>
+        </div>
+
+        <div class="analysis-output-panel" id="analysisOutput">
+          <div class="placeholder-state">
+            <div class="placeholder-icon">🔬</div>
+            <p>Configure your parameters and click <strong>Generate AI Analysis</strong> to receive a personalized portfolio breakdown.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Benchmark Comparison -->
+      <div class="bench-section" id="benchSection" style="display:none">
+        <h3>Benchmark Comparison</h3>
+        <canvas id="benchChart" height="100"></canvas>
+      </div>
+
+      <!-- Market Insights Cards -->
+      <div class="insights-section">
+        <h3>Live Market Insights</h3>
+        <div class="insights-grid" id="insightsGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       TAB 4 – AI ADVISOR
+  ══════════════════════════════════════════ -->
+  <section class="tab-panel" id="tab-advisor">
+    <div class="advisor-layout">
+
+      <!-- Sidebar -->
+      <aside class="advisor-sidebar">
+        <div class="advisor-profile">
+          <div class="advisor-avatar">♛</div>
+          <div class="advisor-name">MonarchAI Advisor</div>
+          <div class="advisor-status"><span class="status-dot"></span> Online</div>
+        </div>
+
+        <div class="sidebar-section">
+          <h4>Capabilities</h4>
+          <ul class="capability-list">
+            <li>📈 Portfolio optimization</li>
+            <li>🎯 Risk profiling</li>
+            <li>🏦 Fund analysis</li>
+            <li>📚 Financial education</li>
+            <li>🔮 Market scenario modeling</li>
+            <li>💡 Investment strategy</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-section">
+          <h4>Quick Topics</h4>
+          <div class="quick-topics" id="quickTopics">
+            <button onclick="quickAsk('What is the difference between an ETF and a mutual fund?')">ETF vs Mutual Fund</button>
+            <button onclick="quickAsk('How should a 30-year-old invest for retirement?')">Retirement at 30</button>
+            <button onclick="quickAsk('Explain dollar-cost averaging strategy')">Dollar-Cost Averaging</button>
+            <button onclick="quickAsk('What is a good risk-adjusted portfolio for moderate risk?')">Moderate Risk Portfolio</button>
+            <button onclick="quickAsk('How do bonds hedge against stock market volatility?')">Bonds as Hedge</button>
+            <button onclick="quickAsk('Explain index fund investing vs active management')">Index vs Active</button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h4>Settings</h4>
+          <label class="toggle-wrap">
+            <span>Detailed explanations</span>
+            <label class="toggle">
+              <input type="checkbox" id="detailedMode" checked />
+              <span class="slider-toggle"></span>
+            </label>
+          </label>
+          <label class="toggle-wrap">
+            <span>Include examples</span>
+            <label class="toggle">
+              <input type="checkbox" id="examplesMode" checked />
+              <span class="slider-toggle"></span>
+            </label>
+          </label>
+        </div>
+
+        <div class="sidebar-section">
+          <button class="btn-secondary full-width" onclick="clearChat()">Clear Conversation</button>
+        </div>
+      </aside>
+
+      <!-- Chat Area -->
+      <main class="advisor-chat">
+        <div class="chat-header">
+          <h2>AI Financial Advisor</h2>
+          <span class="model-badge">Powered by Claude</span>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <!-- Welcome message -->
+          <div class="message ai-message">
+            <div class="msg-avatar">♛</div>
+            <div class="msg-bubble">
+              <p>Welcome to <strong>MonarchAI</strong>! I'm your personal AI financial advisor.</p>
+              <p>I can help you understand financial instruments, optimize your portfolio, assess your risk tolerance, and build a personalized investment strategy.</p>
+              <p>What would you like to explore today?</p>
+              <div class="suggested-chips">
+                <button onclick="quickAsk('Give me a beginner guide to investing')">Beginner guide</button>
+                <button onclick="quickAsk('What is my ideal asset allocation?')">Asset allocation</button>
+                <button onclick="quickAsk('Explain compound interest with examples')">Compound interest</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-typing hidden" id="typingIndicator">
+          <div class="msg-avatar">♛</div>
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="api-key-bar" id="apiKeyBar">
+            <input type="password" id="apiKeyInput" placeholder="Enter your Anthropic API key to activate AI Advisor…" />
+            <button onclick="saveApiKey()">Connect</button>
+            <a class="key-help" href="https://console.anthropic.com/" target="_blank">Get API Key ↗</a>
+          </div>
+          <div class="input-row">
+            <textarea id="chatInput" placeholder="Ask anything about investing, portfolio strategy, or financial planning…" rows="2"
+              onkeydown="handleChatKey(event)"></textarea>
+            <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <div class="input-footer">
+            <span>MonarchAI provides educational information, not personalized financial advice.</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-crown">♛</span>
+        <span>MonarchAI</span>
+        <span class="footer-tag">Financial Intelligence Platform</span>
+      </div>
+      <div class="footer-links">
+        <span>© 2025 MonarchAI</span>
+        <span>·</span>
+        <span>Educational purposes only. Not financial advice.</span>
+        <span>·</span>
+        <span>B2B Licensing Available</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="ai-advisor.js"></script>
+</body>
+</html>
